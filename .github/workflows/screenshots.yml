@@ -100,11 +100,50 @@ jobs:
                       log.write('submit try %d %s\n' % (k, b))
                       if y2 - y1 > 40 and y2 < 1700:
                           cx, cy = center(b); sh('adb shell input tap %d %d' % (cx, cy)); break
-                  for k in range(14):
-                      time.sleep(10); shot(100 + k)
-                      sh('adb shell uiautomator dump /sdcard/u.xml; adb pull /sdcard/u.xml out/s%d.xml' % (100 + k))
-                  log.write(sh('adb logcat -d | grep -iE "died|Force finishing|killed|finish" | tail -25') + '\n')
-                  open('out/exit.txt','w').write(sh('adb shell dumpsys activity exit-info ' + p) + sh('adb logcat -d -v time | grep -v NetworkScheduler | tail -400'))
+                  def ok_b(n):
+                      return n.get('bounds') not in (None, '[0,0][0,0]')
+                  def tap_node(n):
+                      cx, cy = center(n.get('bounds')); sh('adb shell input tap %d %d' % (cx, cy))
+                  def tap_text(txt):
+                      for n in dump():
+                          tx = (n.get('text') or n.get('content-desc') or '').strip()
+                          if tx.startswith(txt) and ok_b(n):
+                              tap_node(n); log.write('TAP %s\n' % txt); return True
+                      log.write('NOTAP %s\n' % txt); return False
+                  def tap_id(rid):
+                      for n in dump():
+                          if n.get('resource-id') == rid and ok_b(n):
+                              tap_node(n); log.write('TAPID %s\n' % rid); return True
+                      log.write('NOTAPID %s\n' % rid); return False
+                  def snapx(i):
+                      shot(i); dump(); sh('cp /tmp/u.xml out/x%d.xml' % i)
+                  for k in range(24):
+                      time.sleep(5)
+                      ids = [n.get('resource-id') for n in dump()]
+                      if 'notifBellBtn' in ids: break
+                  time.sleep(3)
+                  snapx(199)
+                  tap_text('لاحقًا'); time.sleep(2)
+                  snapx(200)
+                  tap_text('الخزنة'); time.sleep(2); snapx(201)
+                  entries = [('GitHub', 'demo.user@example.com'), ('Netflix', 'demo.family@example.com'), ('Spotify', 'demo.music@example.com')]
+                  for ei, (nm, em) in enumerate(entries):
+                      tap_id('openAddModalBtn'); time.sleep(2); snapx(210 + ei * 10)
+                      vals = [nm, em, 'DemoPass2026x', nm.lower() + '.com']
+                      for j in range(4):
+                          eds = [n for n in dump() if n.get('class', '').endswith('EditText') and ok_b(n) and n.get('resource-id') != 'searchInput']
+                          log.write('EDITS %r\n' % [(n.get('resource-id'), n.get('bounds')) for n in eds])
+                          if j >= len(eds): break
+                          tap_node(eds[j]); time.sleep(1); sh('adb shell input text %s' % vals[j]); time.sleep(1)
+                      snapx(211 + ei * 10)
+                      for att in range(3):
+                          if any(tap_text(l) for l in ['حفظ', 'Save', 'إضافة', 'Add']): break
+                          sh('adb shell input swipe 540 1400 540 600 400'); time.sleep(1)
+                      time.sleep(3); snapx(212 + ei * 10)
+                  tap_text('الخزنة'); time.sleep(2); snapx(250)
+                  for ii, lab in enumerate(['الرئيسية', 'المولّد', 'الأمان', 'الإعدادات']):
+                      tap_text(lab); time.sleep(3); snapx(251 + ii)
+                  sys.exit(0)
               elif any(n[3] == 'android.widget.EditText' and (n[4], n[2]) not in done for n in nodes):
                   tapped = 'FORM'
                   vals = ['GitHub', 'demo.user@example.com', 'DemoPass2026x', 'https://github.com', 'Demo']
