@@ -75,8 +75,14 @@ jobs:
                       for n in ET.parse('/tmp/u.xml').getroot().iter('node'):
                           if n.get('resource-id') == rid: return n.get('bounds')
                   for rid in ['masterPasswordInput', 'confirmPasswordInput']:
-                      b = find(rid); cx, cy = center(b); sh('adb shell input tap %d %d' % (cx, cy)); time.sleep(1)
-                      sh('adb shell input text DemoVault2026x'); time.sleep(1)
+                      for att in range(4):
+                          b = find(rid); cx, cy = center(b); sh('adb shell input tap %d %d' % (cx, cy)); time.sleep(2)
+                          sh('adb shell input text DemoVault2026x'); time.sleep(2)
+                          sh('adb shell uiautomator dump /sdcard/u.xml; adb pull /sdcard/u.xml /tmp/u.xml')
+                          v = [n.get('text') for n in ET.parse('/tmp/u.xml').getroot().iter('node') if n.get('resource-id') == rid]
+                          log.write('typed %s att %d -> %r\n' % (rid, att, v))
+                          if v and v[0] and len(v[0]) == 14: break
+                          sh('adb shell input keyevent KEYCODE_MOVE_END'); sh('for i in $(seq 1 40); do adb shell input keyevent KEYCODE_DEL; done')
                   for k in range(4):
                       sh('adb shell input swipe 540 900 540 350 400'); time.sleep(1)
                       b = find('authSubmitBtn'); x1, y1, x2, y2 = map(int, re.findall(r'\d+', b))
