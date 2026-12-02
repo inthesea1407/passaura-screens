@@ -87,6 +87,7 @@ jobs:
                       time.sleep(10); shot(100 + k)
                       sh('adb shell uiautomator dump /sdcard/u.xml; adb pull /sdcard/u.xml out/s%d.xml' % (100 + k))
                   log.write(sh('adb logcat -d | grep -iE "died|Force finishing|killed|finish" | tail -25') + '\n')
+                  open('out/exit.txt','w').write(sh('adb shell dumpsys activity exit-info ' + p) + sh('adb logcat -d -v time | grep -v NetworkScheduler | tail -400'))
               elif any(n[3] == 'android.widget.EditText' and (n[4], n[2]) not in done for n in nodes):
                   tapped = 'FORM'
                   vals = ['GitHub', 'demo.user@example.com', 'DemoPass2026x', 'https://github.com', 'Demo']
