@@ -1,0 +1,122 @@
+name: passaura-screens
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/screenshots.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Get APK
+        run: |
+          cp ./*PassAura-3.12.apk app.apk
+          ls -la app.apk
+      - name: Driver
+        run: |
+          cat > drive.py <<'PYEOF'
+          import subprocess, time, os, re, xml.etree.ElementTree as ET
+          os.makedirs('out', exist_ok=True)
+          def sh(c, **k): return subprocess.run(c, shell=True, capture_output=True, text=True, **k).stdout
+          sh('adb shell wm size 1080x1920; adb shell wm density 420; adb shell ime disable com.google.android.inputmethod.latin')
+          print(sh('adb install -r app.apk'))
+          pk = [l.split(':')[1].strip() for l in sh('adb shell pm list packages -3').splitlines()]
+          print('pkgs', pk)
+          p = pk[0]
+          sh('adb shell pm grant %s android.permission.POST_NOTIFICATIONS' % p)
+          sh('adb shell monkey -p %s -c android.intent.category.LAUNCHER 1' % p)
+          time.sleep(8)
+          done = set()
+          log = open('out/log.txt','w')
+          BAD = ['حذف','مسح','استعد','delete','erase','restore','reset']
+          def shot(i):
+              f = 'out/step%02d.png' % i
+              r = subprocess.run('adb exec-out screencap -p > %s' % f, shell=True, capture_output=True, text=True)
+              if os.path.getsize(f) == 0:
+                  log.write('screencap empty: %s\n' % r.stderr)
+                  d = '/tmp/emu%d' % i; os.makedirs(d, exist_ok=True)
+                  log.write(sh('adb emu screenrecord screenshot %s' % d) + '\n')
+                  fs = os.listdir(d)
+                  if fs: sh('cp %s/%s %s' % (d, fs[0], f))
+          def center(b):
+              x1, y1, x2, y2 = map(int, re.findall(r'\d+', b)); return (x1+x2)//2, (y1+y2)//2
+          setup_done = False
+          for i in range(1, 41):
+              time.sleep(3)
+              shot(i)
+              sh('adb shell uiautomator dump /sdcard/u.xml; adb pull /sdcard/u.xml out/step%02d.xml' % i)
+              try: root = ET.parse('out/step%02d.xml' % i).getroot()
+              except Exception as e: log.write('parse fail %s\n' % e); continue
+              nodes = []
+              for n in root.iter('node'):
+                  t = (n.get('text') or n.get('content-desc') or '').strip()
+                  nodes.append((t, n.get('clickable'), n.get('bounds'), n.get('class'), n.get('resource-id')))
+              log.write('--- step %d\n' % i)
+              for x in nodes: log.write(repr(x) + '\n')
+              ids = [n[4] for n in nodes]
+              tapped = None
+              if 'nexuslauncher' in ' '.join(ids):
+                  sh('adb shell monkey -p %s -c android.intent.category.LAUNCHER 1' % p); tapped = 'RELAUNCH'; log.write(sh('adb logcat -b crash -d | tail -60') + '\n' + sh('adb logcat -d | grep -iE "lowmemory|am_kill|am_proc_died|FATAL|chromium.*ERROR" | tail -30') + '\n')
+              elif 'masterPasswordInput' in ids and 'confirmPasswordInput' in ids and not setup_done:
+                  setup_done = True; tapped = 'SETUP'
+                  def find(rid):
+                      sh('adb shell uiautomator dump /sdcard/u.xml; adb pull /sdcard/u.xml /tmp/u.xml')
+                      for n in ET.parse('/tmp/u.xml').getroot().iter('node'):
+                          if n.get('resource-id') == rid: return n.get('bounds')
+                  for rid in ['masterPasswordInput', 'confirmPasswordInput']:
+                      b = find(rid); cx, cy = center(b); sh('adb shell input tap %d %d' % (cx, cy)); time.sleep(1)
+                      sh('adb shell input text DemoVault2026x'); time.sleep(1)
+                  for k in range(4):
+                      sh('adb shell input swipe 540 900 540 350 400'); time.sleep(1)
+                      b = find('authSubmitBtn'); x1, y1, x2, y2 = map(int, re.findall(r'\d+', b))
+                      log.write('submit try %d %s\n' % (k, b))
+                      if y2 - y1 > 40 and y2 < 1080:
+                          cx, cy = center(b); sh('adb shell input tap %d %d' % (cx, cy)); break
+                  for k in range(6):
+                      time.sleep(5); shot(100 + k)
+                  log.write(sh('adb logcat -d | grep -iE "died|Force finishing|killed|finish" | tail -25') + '\n')
+              elif any(n[3] == 'android.widget.EditText' and (n[4], n[2]) not in done for n in nodes):
+                  tapped = 'FORM'
+                  vals = ['GitHub', 'demo.user@example.com', 'DemoPass2026x', 'https://github.com', 'Demo']
+                  k = 0
+                  for n in nodes:
+                      if n[3] == 'android.widget.EditText' and (n[4], n[2]) not in done:
+                          cx, cy = center(n[2]); sh('adb shell input tap %d %d' % (cx, cy)); time.sleep(1)
+                          sh('adb shell input text %s' % vals[k % len(vals)]); k += 1; done.add((n[4], n[2])); time.sleep(1)
+              else:
+                  pref = [n for n in nodes if n[1] == 'true' and n[3] == 'android.widget.Button' and (n[0], n[2]) not in done and not any(w in n[0].lower() for w in BAD)]
+                  pref.sort(key=lambda n: 0 if n[0].lower().startswith('plus') else 1)
+                  if pref:
+                      t, c, b, cl, rid = pref[0]; cx, cy = center(b)
+                      sh('adb shell input tap %d %d' % (cx, cy)); done.add((t, b)); tapped = t
+              log.write('tapped %s\n' % tapped)
+          PYEOF
+      - name: Emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_3a
+          ram-size: 4096M
+          heap-size: 512M
+          disable-animations: true
+          script: python3 drive.py
+      - name: Publish
+        if: always()
+        run: |
+          git config user.name bot; git config user.email bot@users.noreply.github.com
+          git checkout --orphan screens-out
+          git rm -rf . >/dev/null 2>&1 || true
+          git add -f out
+          git commit -m "screens $(date +%s)"
+          git push -f origin screens-out
