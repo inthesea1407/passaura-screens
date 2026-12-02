@@ -110,7 +110,8 @@ jobs:
           arch: x86_64
           target: google_apis
           profile: pixel_3a
-          ram-size: 4096M
+          ram-size: 3072M
+          cores: 2
           heap-size: 512M
           disable-animations: true
           script: python3 drive.py
