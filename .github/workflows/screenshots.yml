@@ -83,8 +83,9 @@ jobs:
                       log.write('submit try %d %s\n' % (k, b))
                       if y2 - y1 > 40 and y2 < 1080:
                           cx, cy = center(b); sh('adb shell input tap %d %d' % (cx, cy)); break
-                  for k in range(6):
-                      time.sleep(5); shot(100 + k)
+                  for k in range(14):
+                      time.sleep(10); shot(100 + k)
+                      sh('adb shell uiautomator dump /sdcard/u.xml; adb pull /sdcard/u.xml out/s%d.xml' % (100 + k))
                   log.write(sh('adb logcat -d | grep -iE "died|Force finishing|killed|finish" | tail -25') + '\n')
               elif any(n[3] == 'android.widget.EditText' and (n[4], n[2]) not in done for n in nodes):
                   tapped = 'FORM'
