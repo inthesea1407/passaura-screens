@@ -74,15 +74,23 @@ jobs:
                       sh('adb shell uiautomator dump /sdcard/u.xml; adb pull /sdcard/u.xml /tmp/u.xml')
                       for n in ET.parse('/tmp/u.xml').getroot().iter('node'):
                           if n.get('resource-id') == rid: return n.get('bounds')
-                  for rid in ['masterPasswordInput', 'confirmPasswordInput']:
-                      for att in range(4):
-                          b = find(rid); cx, cy = center(b); sh('adb shell input tap %d %d' % (cx, cy)); time.sleep(2)
-                          sh('adb shell input text DemoVault2026x'); time.sleep(2)
-                          sh('adb shell uiautomator dump /sdcard/u.xml; adb pull /sdcard/u.xml /tmp/u.xml')
-                          v = [n.get('text') for n in ET.parse('/tmp/u.xml').getroot().iter('node') if n.get('resource-id') == rid]
-                          log.write('typed %s att %d -> %r\n' % (rid, att, v))
-                          if v and v[0] and len(v[0]) == 14: break
-                          sh('adb shell input keyevent KEYCODE_MOVE_END'); sh('for i in $(seq 1 40); do adb shell input keyevent KEYCODE_DEL; done')
+                  def dump():
+                      sh('adb shell uiautomator dump /sdcard/u.xml; adb pull /sdcard/u.xml /tmp/u.xml')
+                      return list(ET.parse('/tmp/u.xml').getroot().iter('node'))
+                  def val(rid):
+                      v = [n.get('text') for n in dump() if n.get('resource-id') == rid]
+                      return v[0] if v else None
+                  def focused():
+                      return [n.get('resource-id') for n in dump() if n.get('focused') == 'true']
+                  b = find('masterPasswordInput'); cx, cy = center(b); sh('adb shell input tap %d %d' % (cx, cy)); time.sleep(2)
+                  sh('adb shell input text DemoVault2026x'); time.sleep(2)
+                  log.write('master %r\n' % val('masterPasswordInput'))
+                  for tt in range(8):
+                      sh('adb shell input keyevent KEYCODE_TAB'); time.sleep(1)
+                      f = focused(); log.write('focus %r\n' % f)
+                      if 'confirmPasswordInput' in f: break
+                  sh('adb shell input text DemoVault2026x'); time.sleep(2)
+                  log.write('confirm %r\n' % val('confirmPasswordInput'))
                   for k in range(4):
                       (sh('adb shell input swipe 540 900 540 350 400') if k > 0 else None); time.sleep(2)
                       b = find('authSubmitBtn'); x1, y1, x2, y2 = map(int, re.findall(r'\d+', b))
