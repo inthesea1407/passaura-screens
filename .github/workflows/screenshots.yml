@@ -24,8 +24,10 @@ jobs:
       - name: Driver
         run: |
           cat > drive.py <<'PYEOF'
-          import subprocess, time, os, re, xml.etree.ElementTree as ET
+          import subprocess, time, os, re, sys, traceback, xml.etree.ElementTree as ET
           os.makedirs('out', exist_ok=True)
+          def hook(t, v, tb): open('out/err.txt','w').write(''.join(traceback.format_exception(t, v, tb)))
+          sys.excepthook = hook
           def sh(c, **k): return subprocess.run(c, shell=True, capture_output=True, text=True, **k).stdout
           sh('adb shell wm size 1080x1920; adb shell wm density 420; adb shell ime disable com.google.android.inputmethod.latin')
           print(sh('adb install -r app.apk'))
@@ -36,7 +38,7 @@ jobs:
           sh('adb shell monkey -p %s -c android.intent.category.LAUNCHER 1' % p)
           time.sleep(8)
           done = set()
-          log = open('out/log.txt','w')
+          log = open('out/log.txt','w', buffering=1)
           BAD = ['حذف','مسح','استعد','delete','erase','restore','reset']
           def shot(i):
               f = 'out/step%02d.png' % i
