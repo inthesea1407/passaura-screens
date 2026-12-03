@@ -1,0 +1,137 @@
+screencap empty: 
+OK
+
+--- step 1
+('', 'false', '[0,0][1080,1920]', 'android.widget.FrameLayout', '')
+('', 'false', '[0,0][1080,1794]', 'android.widget.LinearLayout', '')
+('', 'false', '[0,63][1080,1794]', 'android.widget.FrameLayout', 'android:id/content')
+('', 'false', '[0,63][1080,1794]', 'android.widget.LinearLayout', '')
+('', 'true', '[0,63][1080,1794]', 'android.webkit.WebView', '')
+('', 'false', '[0,0][1080,63]', 'android.view.View', 'android:id/statusBarBackground')
+('', 'false', '[0,1794][1080,1920]', 'android.view.View', 'android:id/navigationBarBackground')
+tapped None
+screencap empty: 
+OK
+
+--- step 2
+('', 'false', '[0,0][1080,1920]', 'android.widget.FrameLayout', '')
+('', 'false', '[0,0][1080,1794]', 'android.widget.LinearLayout', '')
+('', 'false', '[0,63][1080,1794]', 'android.widget.FrameLayout', 'android:id/content')
+('', 'false', '[0,63][1080,1794]', 'android.widget.LinearLayout', '')
+('', 'false', '[0,63][1080,1794]', 'android.webkit.WebView', '')
+('PassAura Enterprise', 'false', '[0,63][1080,1796]', 'android.webkit.WebView', '')
+('اختر نسخة PassAura يمكنك تغيير النسخة لاحقًا من الإعدادات. مجاني بدون أكواد تفعيل. يحتوي التطبيق على إعلانات. Plus مجانية وبدون إعلانات. حدّها 100 عنصر، ولا تحتوي على عملات أو فتح ميزات بمشاهدة الإعلانات؛ بعض الميزات المتقدمة تظل مغلقة. بريميوم بكود تفعيل. كل الميزات مفتوحة ولا يحتوي على إعلانات. في النسخة المجانية، لمنع التلاعب بالعملات، يسجّل التطبيق عنوان IP ومعلومات أساسية عن الجهاز (الطراز، إصدار أندرويد، اللغة).', 'true', '[0,63][1080,1796]', 'android.view.View', 'editionPicker')
+('', 'false', '[63,139][1036,1796]', 'android.view.View', '')
+('', 'false', '[375,139][724,490]', 'android.widget.TextView', '')
+('اختر نسخة PassAura', 'false', '[63,504][1036,609]', 'android.widget.TextView', 'epTitle')
+('يمكنك تغيير النسخة لاحقًا من الإعدادات.', 'false', '[63,622][1036,685]', 'android.widget.TextView', 'epSub')
+('مجاني بدون أكواد تفعيل. يحتوي التطبيق على إعلانات.', 'true', '[63,740][1036,1078]', 'android.widget.Button', '')
+('Plus مجانية وبدون إعلانات. حدّها 100 عنصر، ولا تحتوي على عملات أو فتح ميزات بمشاهدة الإعلانات؛ بعض الميزات المتقدمة تظل مغلقة.', 'true', '[63,1123][1036,1611]', 'android.widget.Button', '')
+('بريميوم بكود تفعيل. كل الميزات مفتوحة ولا يحتوي على إعلانات.', 'true', '[63,1656][1036,1796]', 'android.widget.Button', '')
+('في النسخة المجانية، لمنع التلاعب بالعملات، يسجّل التطبيق عنوان IP ومعلومات أساسية عن الجهاز (الطراز، إصدار أندرويد، اللغة).', 'false', '[0,0][0,0]', 'android.widget.TextView', 'epNote')
+('', 'false', '[0,63][1080,1796]', 'android.view.View', '')
+('', 'false', '[241,63][1080,693]', 'android.widget.TextView', '')
+('', 'false', '[0,1270][840,1796]', 'android.widget.TextView', '')
+('', 'false', '[0,63][1080,1796]', 'android.widget.TextView', '')
+('', 'false', '[0,63][1080,1796]', 'android.view.View', 'authScreen')
+('', 'false', '[0,63][1080,1796]', 'android.view.View', '')
+('', 'false', '[409,210][672,469]', 'android.view.View', '')
+('PassAura', 'false', '[409,210][672,469]', 'android.widget.Image', '')
+('PassAura', 'false', '[49,504][1031,622]', 'android.widget.TextView', '')
+('ENTERPRISE SECURITY', 'false', '[359,651][724,682]', 'android.widget.TextView', '')
+('إعداد PassAura لأول مرة حماية كلمات المرور والبيانات الحساسة كلمة المرور الرئيسية إظهار تأكيد كلمة المرور إظهار إنشاء وتشفير البيانات لديك نسخة احتياطية؟ استعدها حذف PassAura يمسح الخزنة المحلية نهائيًا. إذا أعدت تثبيت التطبيق فاختر ملف النسخة الاحتياطية (.pabackup) وأدخل كلمة مرورها. AES-256-GCM Zero Knowledge Local Storage', 'false', '[49,756][1031,1672]', 'android.view.View', '')
+('إعداد PassAura لأول مرة', 'false', '[262,813][813,900]', 'android.widget.TextView', 'authTitle')
+('حماية كلمات المرور والبيانات الحساسة', 'false', '[262,903][813,958]', 'android.widget.TextView', '')
+('كلمة المرور الرئيسية', 'false', '[112,1026][987,1084]', 'android.view.View', '')
+('', 'false', '[112,1102][987,1244]', 'android.view.View', '')
+('', 'true', '[115,1105][984,1239]', 'android.widget.EditText', 'masterPasswordInput')
+('إظهار', 'true', '[136,1123][236,1223]', 'android.widget.Button', '')
+('', 'false', '[112,1286][987,1504]', 'android.view.View', 'confirmGroup')
+('تأكيد كلمة المرور', 'false', '[112,1286][987,1344]', 'android.view.View', '')
+('', 'false', '[112,1362][987,1504]', 'android.view.View', '')
+('', 'true', '[115,1365][984,1501]', 'android.widget.EditText', 'confirmPasswordInput')
+('إظهار', 'true', '[136,1383][236,1483]', 'android.widget.Button', '')
+('إنشاء وتشفير البيانات', 'true', '[112,1561][987,1690]', 'android.widget.Button', 'authSubmitBtn')
+('', 'false', '[112,1722][987,1796]', 'android.view.View', 'paRestoreBox')
+('لديك نسخة احتياطية؟ استعدها', 'true', '[246,1722][853,1796]', 'android.widget.Button', 'restoreFromBackupBtn')
+('حذف PassAura يمسح الخزنة المحلية نهائيًا. إذا أعدت تثبيت التطبيق فاختر ملف النسخة الاحتياطية (.pabackup) وأدخل كلمة مرورها.', 'false', '[123,1837][976,1796]', 'android.widget.TextView', 'paRestoreNote')
+('AES-256-GCM', 'false', '[0,0][0,0]', 'android.widget.TextView', '')
+('Zero Knowledge', 'false', '[0,0][0,0]', 'android.widget.TextView', '')
+('Local Storage', 'false', '[0,0][0,0]', 'android.widget.TextView', '')
+('PassAura Enterprise', 'false', '[598,1724][819,1753]', 'android.widget.TextView', '')
+('•', 'false', '[569,1724][580,1753]', 'android.widget.TextView', '')
+('Secure Password Manager', 'false', '[262,1724][551,1753]', 'android.widget.TextView', '')
+('', 'false', '[65,1449][1015,1609]', 'android.view.View', 'toast')
+('', 'false', '[882,1483][973,1575]', 'android.widget.TextView', 'toastIcon')
+('تم بنجاح', 'false', '[748,1504][858,1554]', 'android.widget.TextView', 'toastMessage')
+('', 'false', '[0,0][1080,63]', 'android.view.View', 'android:id/statusBarBackground')
+('', 'false', '[0,1794][1080,1920]', 'android.view.View', 'android:id/navigationBarBackground')
+mfocus ['']
+mfocus ['masterPasswordInput']
+master '••••••••••••••'
+focus ['confirmPasswordInput']
+confirm '••••••••••••••'
+submit try 0 [112,1071][987,1127]
+screencap empty: 
+OK
+
+TAP لاحقًا
+TAP الخزنة
+screencap empty: 
+OK
+
+TAPID openAddModalBtn
+TAPID platformName
+TAPID accountEmail
+TAPID accountPassword
+screencap empty: 
+OK
+
+SAVE GitHub
+CLOSED GitHub True
+screencap empty: 
+OK
+
+TAPID openAddModalBtn
+TAPID platformName
+TAPID accountEmail
+TAPID accountPassword
+screencap empty: 
+OK
+
+SAVE Netflix
+CLOSED Netflix True
+screencap empty: 
+OK
+
+TAPID openAddModalBtn
+TAPID platformName
+NOTAPID accountEmail
+NOTAPID accountPassword
+screencap empty: 
+OK
+
+NOSAVE Spotify
+CLOSED Spotify True
+screencap empty: 
+OK
+
+screencap empty: 
+OK
+
+TAP الرئيسية
+screencap empty: 
+OK
+
+TAP المولّد
+screencap empty: 
+OK
+
+TAP الأمان
+screencap empty: 
+OK
+
+TAP الإعدادات
+screencap empty: 
+OK
+
