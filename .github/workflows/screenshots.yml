@@ -117,16 +117,16 @@ jobs:
                       log.write('NOTAPID %s\n' % rid); return False
                   def snapx(i):
                       shot(i); dump(); sh('cp /tmp/u.xml out/x%d.xml' % i)
-                  def wait_id(rid, tries=12):
+                  def modal_open():
+                      return any(n.get('resource-id') == 'platformName' and ok_b(n) for n in dump())
+                  def wait_closed(tries=15):
                       for _ in range(tries):
-                          if any(n.get('resource-id') == rid for n in dump()): return True
+                          if not modal_open(): return True
                           time.sleep(1)
                       return False
-                  def modal_open():
-                      return any(n.get('resource-id') == 'platformName' for n in dump())
                   def form_top():
                       for _ in range(7):
-                          if any(n.get('resource-id') == 'platformName' and ok_b(n) for n in dump()): return True
+                          if modal_open(): return True
                           sh('adb shell input swipe 540 600 540 1600 400'); time.sleep(2)
                       return False
                   def save_modal(tag):
@@ -136,8 +136,6 @@ jobs:
                                   tap_node(n); log.write('SAVE %s\n' % tag); return True
                           sh('adb shell input swipe 540 1000 540 350 500'); time.sleep(2)
                       log.write('NOSAVE %s\n' % tag); return False
-                  def nav(x, lab):
-                      sh('adb shell input tap %d 1683' % x); time.sleep(4); log.write('NAV %s\n' % lab)
                   for k in range(24):
                       time.sleep(5)
                       if 'notifBellBtn' in [n.get('resource-id') for n in dump()]: break
@@ -147,8 +145,6 @@ jobs:
                   tap_text('الخزنة'); time.sleep(2); snapx(201)
                   entries = [('GitHub', 'demo.user@example.com'), ('Netflix', 'demo.family@example.com'), ('Spotify', 'demo.music@example.com')]
                   for ei, (nm, em) in enumerate(entries):
-                      if modal_open():
-                          tap_id('closeModalBtn'); time.sleep(2)
                       tap_id('openAddModalBtn'); time.sleep(3)
                       if not form_top():
                           log.write('NOFORM %s\n' % nm); break
@@ -156,21 +152,14 @@ jobs:
                           tap_id(rid); time.sleep(1); sh('adb shell input text %s' % val); time.sleep(1)
                       snapx(210 + ei * 10)
                       save_modal(nm)
-                      time.sleep(4)
-                      if modal_open():
-                          tap_id('closeModalBtn'); time.sleep(2)
+                      log.write('CLOSED %s %s\n' % (nm, wait_closed()))
                       snapx(211 + ei * 10)
-                  sh('adb shell input tap 540 700'); time.sleep(2)
-                  sh('adb shell input swipe 540 1450 540 950 400'); time.sleep(2)
+                  sh('adb shell input keyevent 4'); time.sleep(2)
+                  sh('adb shell input keyevent 4'); time.sleep(2)
                   snapx(250)
-                  nav(941, 'home')
-                  snapx(251)
-                  nav(542, 'gen')
-                  snapx(252)
-                  nav(340, 'sec')
-                  snapx(253)
-                  nav(143, 'set')
-                  snapx(254)
+                  for ii, lab in enumerate(['الرئيسية', 'المولّد', 'الأمان', 'الإعدادات']):
+                      sh('adb shell input keyevent 4'); time.sleep(1)
+                      tap_text(lab); time.sleep(4); snapx(251 + ii)
                   sys.exit(0)
               elif any(n[3] == 'android.widget.EditText' and (n[4], n[2]) not in done for n in nodes):
                   tapped = 'FORM'
